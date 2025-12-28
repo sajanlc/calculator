@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sajan Calculator</title>
+    <style>
+      :root {
+        --bg: #10151f;
+        --panel: #171f2e;
+        --accent: #f6c453;
+        --text: #e6edf7;
+        --muted: #90a0b7;
+        --error: #ff6b6b;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 20% 20%, #1f2b42 0%, #10151f 60%),
+          linear-gradient(135deg, #0f1a2b, #0b0f17);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .panel {
+        width: min(680px, 100%);
+        background: linear-gradient(180deg, rgba(23, 31, 46, 0.95), rgba(14, 19, 31, 0.95));
+        border: 1px solid rgba(246, 196, 83, 0.2);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 4vw, 38px);
+        letter-spacing: 0.5px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--muted);
+      }
+      form {
+        display: grid;
+        gap: 12px;
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(230, 237, 247, 0.2);
+        background: rgba(16, 21, 31, 0.9);
+        color: var(--text);
+        font-size: 18px;
+      }
+      button {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: none;
+        background: var(--accent);
+        color: #1b1b1b;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+      }
+      .calc-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .key {
+        padding: 14px 0;
+        border-radius: 10px;
+        border: 1px solid rgba(230, 237, 247, 0.15);
+        background: rgba(23, 31, 46, 0.9);
+        color: var(--text);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+      }
+      .key:focus-visible {
+        outline: 2px solid rgba(246, 196, 83, 0.6);
+        outline-offset: 2px;
+      }
+      .key:active,
+      .key.pressed {
+        transform: translateY(2px) scale(0.98);
+        box-shadow:
+          inset 0 0 0 1px rgba(0, 0, 0, 0.3),
+          0 0 10px var(--blink, rgba(246, 196, 83, 0.5)),
+          0 0 18px var(--blink, rgba(246, 196, 83, 0.35));
+      }
+      .key.op {
+        background: rgba(246, 196, 83, 0.2);
+        color: var(--accent);
+      }
+      .key.action {
+        background: rgba(255, 107, 107, 0.2);
+        color: var(--error);
+      }
+      .key.equal {
+        grid-column: span 2;
+        background: var(--accent);
+        color: #1b1b1b;
+      }
+      .result {
+        margin-top: 18px;
+        padding: 14px 16px;
+        background: rgba(246, 196, 83, 0.12);
+        border-radius: 12px;
+        border: 1px solid rgba(246, 196, 83, 0.3);
+      }
+      .error {
+        color: var(--error);
+        margin-top: 10px;
+      }
+      .examples {
+        margin-top: 22px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      code {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="panel">
+      <h1>Calculator BY Sajan</h1>
+      <p>Type math expressions. Functions: <code>sin</code>, <code>cos</code>, <code>sqrt</code>, <code>log</code>, constants <code>pi</code>, <code>e</code>.</p>
+      <form method="post" action="/">
+        <input id="expr" type="text" name="expr" placeholder="e.g. 3 * (7 + 2)" value="{{expr}}" autocomplete="off">
+        <button type="submit">Calculate</button>
+        <div class="calc-grid" aria-label="calculator keypad">
+          <button class="key action" type="button" data-action="clear">C</button>
+          <button class="key action" type="button" data-action="back">DEL</button>
+          <button class="key op" type="button" data-value="(">(</button>
+          <button class="key op" type="button" data-value=")">)</button>
+
+          <button class="key" type="button" data-value="7">7</button>
+          <button class="key" type="button" data-value="8">8</button>
+          <button class="key" type="button" data-value="9">9</button>
+          <button class="key op" type="button" data-value="/">/</button>
+
+          <button class="key" type="button" data-value="4">4</button>
+          <button class="key" type="button" data-value="5">5</button>
+          <button class="key" type="button" data-value="6">6</button>
+          <button class="key op" type="button" data-value="*">*</button>
+
+          <button class="key" type="button" data-value="1">1</button>
+          <button class="key" type="button" data-value="2">2</button>
+          <button class="key" type="button" data-value="3">3</button>
+          <button class="key op" type="button" data-value="-">-</button>
+
+          <button class="key" type="button" data-value="0">0</button>
+          <button class="key" type="button" data-value=".">.</button>
+          <button class="key equal" type="submit">=</button>
+          <button class="key op" type="button" data-value="+">+</button>
+        </div>
+      </form>
+      <section class="result">
+        <strong>Result:</strong> {{result}}
+        <div class="error">{{error}}</div>
+      </section>
+      <div class="examples">Try: <code>sqrt(81) + 4</code>, <code>sin(pi/2)</code>, <code>10 % 3</code></div>
+    </main>
+    <script>
+      const input = document.getElementById("expr");
+      const buttons = Array.from(document.querySelectorAll(".key"));
+      let audioCtx = null;
+      const playClick = () => {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.value = 520 + Math.random() * 120;
+        gain.gain.value = 0.05;
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.08);
+      };
+      const flash = (button) => {
+        if (!button) return;
+        const r = Math.floor(120 + Math.random() * 135);
+        const g = Math.floor(120 + Math.random() * 135);
+        const b = Math.floor(120 + Math.random() * 135);
+        button.style.setProperty("--blink", `rgba(${r}, ${g}, ${b}, 0.75)`);
+        button.classList.add("pressed");
+        setTimeout(() => button.classList.remove("pressed"), 120);
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          flash(button);
+          playClick();
+          const action = button.dataset.action;
+          if (action === "clear") {
+            input.value = "";
+            return;
+          }
+          if (action === "back") {
+            input.value = input.value.slice(0, -1);
+            return;
+          }
+          const value = button.dataset.value;
+          if (value) {
+            input.value += value;
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        const key = event.key;
+        let match = null;
+        if (key === "Enter") {
+          match = buttons.find((btn) => btn.textContent.trim() === "=");
+        } else if (key === "Backspace") {
+          match = buttons.find((btn) => btn.dataset.action === "back");
+        } else if (key === "Delete") {
+          match = buttons.find((btn) => btn.dataset.action === "clear");
+        } else {
+          match = buttons.find((btn) => btn.dataset.value === key);
+        }
+        flash(match);
+        playClick();
+      });
+    </script>
+  </body>
+</html>
